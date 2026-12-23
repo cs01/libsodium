@@ -178,14 +178,14 @@ int crypto_kx_keypair(
     unsigned char *__counted_by(crypto_kx_PUBLICKEYBYTES) pk,
     unsigned char *__counted_by(crypto_kx_SECRETKEYBYTES) sk);
 int crypto_kx_client_session_keys(
-    unsigned char *_Nullable __counted_by(crypto_kx_SESSIONKEYBYTES) rx,
-    unsigned char *_Nullable __counted_by(crypto_kx_SESSIONKEYBYTES) tx,
+    unsigned char *_Nullable __counted_by_or_null(crypto_kx_SESSIONKEYBYTES) rx,
+    unsigned char *_Nullable __counted_by_or_null(crypto_kx_SESSIONKEYBYTES) tx,
     const unsigned char *__counted_by(crypto_kx_PUBLICKEYBYTES) client_pk,
     const unsigned char *__counted_by(crypto_kx_SECRETKEYBYTES) client_sk,
     const unsigned char *__counted_by(crypto_kx_PUBLICKEYBYTES) server_pk);
 int crypto_kx_server_session_keys(
-    unsigned char *_Nullable __counted_by(crypto_kx_SESSIONKEYBYTES) rx,
-    unsigned char *_Nullable __counted_by(crypto_kx_SESSIONKEYBYTES) tx,
+    unsigned char *_Nullable __counted_by_or_null(crypto_kx_SESSIONKEYBYTES) rx,
+    unsigned char *_Nullable __counted_by_or_null(crypto_kx_SESSIONKEYBYTES) tx,
     const unsigned char *__counted_by(crypto_kx_PUBLICKEYBYTES) server_pk,
     const unsigned char *__counted_by(crypto_kx_SECRETKEYBYTES) server_sk,
     const unsigned char *__counted_by(crypto_kx_PUBLICKEYBYTES) client_pk);
@@ -234,3 +234,8 @@ void sodium_increment(
 int sodium_is_zero(
     const unsigned char *__counted_by(nlen) n,
     const size_t nlen);
+
+/* guarded memory: freed with sodium_free, not free */
+void sodium_free(void *_Owned _Nullable ptr);
+void *_Owned _Nullable sodium_malloc(const size_t size)
+    __attribute__((malloc(sodium_free, 1), alloc_size(1)));
